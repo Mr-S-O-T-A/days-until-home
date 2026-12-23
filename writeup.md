@@ -1,12 +1,12 @@
 # Days Until Home: sponsor the days a rescue pet waits
 
-**Live demo:** https://mr-s-o-t-a.github.io/days-until-home/ · **Code:** https://github.com/Mr-S-O-T-A/days-until-home · **Notebook:** attached · **Video:** LINK_TO_YOUTUBE
+**Live demo:** https://mr-s-o-t-a.github.io/days-until-home/ · **Code:** https://github.com/Mr-S-O-T-A/days-until-home · **Notebook:** https://www.kaggle.com/code/abdulazizmalhammad/days-until-home-models · **Video:** https://youtu.be/a85twuqazzA
 
 ## The problem
 
 A lonely "Donate" button asks for nothing in particular. Yet every rescue animal has a concrete, predictable cost: each day it waits for a home, the shelter pays for food and care. Some pets wait for months, and those are the animals that need donors most.
 
-**Days Until Home** turns that wait into the appeal. A model predicts how long each pet is likely to wait. Its fundraising page shows that wait as a strip of care days, and donors sponsor days ("one week of Lily's care, RM 84"). A second model scores photos, picks the best cover and tells volunteers how many days a better photo would save. Both models run in the visitor's browser, so the system costs nothing to host.
+**Days Until Home** turns that wait into the appeal. A model predicts how long each pet is likely to wait. Its fundraising page shows that wait as a strip of care days, and donors sponsor days ("one week of Kuih's care, RM 84"). A second model scores photos, picks the best cover and tells volunteers how many days a better photo would save. Both models run in the visitor's browser, so the system costs nothing to host.
 
 ## What the system does
 
@@ -56,7 +56,7 @@ AdoptionSpeed for 14,993 listings is the target. Many rescuers post dozens of ne
 
 - **Calibration.** By decile of predicted stay, predicted and actual stays agree within about 3 days, from 27 days up to 113.
 - **Accuracy.** Per pet, the model's goal is off by 44.5 days on average, against 49.9 for one flat goal for every pet. It ranks the same way when the censored class is set to 110 or 200 days.
-- **Where it is weakest.** Listings without a photo (AUC 0.64) and pets aged 6 to 24 months.
+- **Where it is weakest.** Listings without a photo (AUC 0.63) and pets aged 6 to 24 months.
 
 **What a better photo is worth.** Moving a below-par photo to the 75th percentile of appeal shortens the predicted stay by a median of 9.9 days. This is learned from data, not a measured causal effect: careful rescuers may take better photos. The site suggests a reshoot, and an A/B test is the natural next step.
 
@@ -108,7 +108,7 @@ On 200 listings, the JavaScript and scikit-learn probabilities match to 1e-16. O
 
 **Funds.** We have no donation data, so this is a scenario built on public benchmarks:
 
-- **Who gives:** M+R Benchmarks report that about 1.5% of nonprofit website visitors donate.
+- **Who gives:** [M+R Benchmarks](https://www.2025.mrbenchmarks.com/website-performance.html) report that about 1.5% of nonprofit website visitors donate.
 - **Typical gift:** one week of care, at RM 12 a day for a dog and RM 8 for a cat. These daily costs are assumptions each shelter can change.
 
 | Scenario | Gifts | Raised | To shelters |
@@ -123,5 +123,5 @@ With hosting and inference at zero, the only cost is about RM 1 per gift, so eve
 
 - **The fundraising numbers are scenarios, not measurements.** The care-day framing should be A/B tested against a plain donate button once live.
 - **"Not adopted after 100 days" is censored.** Goals for the longest stays depend on the 150-day assumption.
-- **The starter listings date from 2019.** The wait model should be retrained on current PetFinder.my data.
+- **The training listings date from 2019 or earlier.** The wait model should be retrained on current PetFinder.my data.
 - **The photo advice is associational.** Randomly suggesting reshoots to half of volunteers would measure its real effect.
