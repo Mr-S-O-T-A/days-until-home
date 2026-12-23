@@ -1,4 +1,4 @@
-# Records the demo walkthrough: per-scene narration (macOS `say`), a Playwright screen recording timed to it,
+# Records the demo walkthrough: per-scene narration (Kokoro, see tts.py), a Playwright screen recording timed to it,
 # then ffmpeg joins them. Output: video/days-until-home.mp4 (1280x720).
 import json, os, subprocess, time, wave, contextlib, shutil
 import imageio_ffmpeg
@@ -8,15 +8,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'bui
 FF = imageio_ffmpeg.get_ffmpeg_exe(); URL = 'http://localhost:8765/'
 NEW_PHOTOS = [os.path.join(HERE, 'uploads', f'kopi-{k}.jpg') for k in (1, 2, 3)]; REUSED = os.path.join(HERE, 'uploads', 'reused.jpg')
 SCENES = json.load(open(os.path.join(HERE, 'scenes.json')))
-VOICE, RATE = 'Samantha', 172
+subprocess.run([os.path.join(HERE, 'voice/.venv/bin/python'), os.path.join(HERE, 'tts.py')], check=True)
 
-def speak(i, text):
-    aiff, wav = f'{OUT}/s{i}.aiff', f'{OUT}/s{i}.wav'
-    subprocess.run(['say', '-v', VOICE, '-r', str(RATE), '-o', aiff, text], check=True)
-    subprocess.run([FF, '-y', '-loglevel', 'error', '-i', aiff, '-ar', '44100', '-ac', '1', wav], check=True)
-    with contextlib.closing(wave.open(wav)) as w: return w.getnframes() / w.getframerate()
+def length(i):
+    with contextlib.closing(wave.open(f'{OUT}/s{i}.wav')) as w: return w.getnframes() / w.getframerate()
 
-durs = [speak(i, s['say']) + s.get('pad', 0.8) for i, s in enumerate(SCENES)]
+durs = [length(i) + s.get('pad', 0.8) for i, s in enumerate(SCENES)]
 print('narration', round(sum(durs), 1), 's', [round(d, 1) for d in durs])
 
 def smooth_scroll(page, to, ms=1600):
@@ -71,7 +68,7 @@ with sync_playwright() as p:
 inputs, filt = [], []
 for i, st in enumerate(starts):
     inputs += ['-i', f'{OUT}/s{i}.wav']; filt.append(f'[{i}:a]adelay={int(st * 1000)}|{int(st * 1000)}[a{i}]')
-filt.append(''.join(f'[a{i}]' for i in range(len(starts))) + f'amix=inputs={len(starts)}:normalize=0[a]')
+filt.append(''.join(f'[a{i}]' for i in range(len(starts))) + f'amix=inputs={len(starts)}:normalize=0,loudnorm=I=-15:TP=-1.5,aresample=44100[a]')
 subprocess.run([FF, '-y', '-loglevel', 'error', *inputs, '-filter_complex', ';'.join(filt), '-map', '[a]', '-t', str(total), f'{OUT}/voice.wav'], check=True)
 lead = starts[0] - 0.3   # trim the loading moments before the first scene
 final = os.path.join(HERE, 'days-until-home.mp4')

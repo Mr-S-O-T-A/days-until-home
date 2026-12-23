@@ -16,7 +16,7 @@ A wait-time model predicts how long each pet is likely to wait, and that wait be
 | `site/js/photo.js` | Runs the photo model with onnxruntime-web (copied into `site/vendor/`, MIT licence). |
 | `notebook/days-until-home.ipynb` | The full analysis: validation, baselines, error analysis, duplicate-photo threshold, cost model, export. |
 | `work/` | The scripts the notebook was built from. |
-| `video/` | Scripts that record the narrated demo video. |
+| `video/` | Scripts that record the demo video, narrated with Kokoro (an AI voice, run locally). |
 
 ## Run it locally
 
