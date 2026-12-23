@@ -1,6 +1,6 @@
 # Days Until Home: sponsor the days a rescue pet waits
 
-**Live demo:** LINK_TO_SITE · **Code:** LINK_TO_GITHUB · **Notebook:** attached · **Video:** LINK_TO_YOUTUBE
+**Live demo:** https://mr-s-o-t-a.github.io/days-until-home/ · **Code:** https://github.com/Mr-S-O-T-A/days-until-home · **Notebook:** attached · **Video:** LINK_TO_YOUTUBE
 
 ## The problem
 

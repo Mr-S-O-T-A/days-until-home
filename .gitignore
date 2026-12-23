@@ -11,3 +11,4 @@ work/*.json
 __pycache__/
 .DS_Store
 video/*.mp4
+SUBMIT_CHECKLIST.md

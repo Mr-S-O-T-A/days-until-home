@@ -1,5 +1,7 @@
 # Days Until Home
 
+**Live demo:** https://mr-s-o-t-a.github.io/days-until-home/ | **Notebook:** https://www.kaggle.com/code/abdulazizmalhammad/days-until-home-models
+
 Sponsor the days a rescue pet waits for a home. Built for the PetFinder.my AI Fur Good hackathon on Kaggle.
 
 A wait-time model predicts how long each pet is likely to wait, and that wait becomes its fundraising goal: a strip of care days donors can sponsor. A photo model scores listing photos, picks the best cover, estimates how many days a better photo would save, and flags photos reused from another listing. Both models run in the browser, so the site is static files with no server and no inference cost.
