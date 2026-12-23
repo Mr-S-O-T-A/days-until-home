@@ -68,12 +68,12 @@ with sync_playwright() as p:
 inputs, filt = [], []
 for i, st in enumerate(starts):
     inputs += ['-i', f'{OUT}/s{i}.wav']; filt.append(f'[{i}:a]adelay={int(st * 1000)}|{int(st * 1000)}[a{i}]')
-filt.append(''.join(f'[a{i}]' for i in range(len(starts))) + f'amix=inputs={len(starts)}:normalize=0,loudnorm=I=-15:TP=-1.5,aresample=44100[a]')
-subprocess.run([FF, '-y', '-loglevel', 'error', *inputs, '-filter_complex', ';'.join(filt), '-map', '[a]', '-t', str(total), f'{OUT}/voice.wav'], check=True)
+filt.append(''.join(f'[a{i}]' for i in range(len(starts))) + f'amix=inputs={len(starts)}:normalize=0,loudnorm=I=-15:TP=-1.5,aresample=44100,apad=pad_dur=1.2[a]')
+subprocess.run([FF, '-y', '-loglevel', 'error', *inputs, '-filter_complex', ';'.join(filt), '-map', '[a]', '-t', str(total + 1.2), f'{OUT}/voice.wav'], check=True)
 lead = starts[0] - 0.3   # trim the loading moments before the first scene
 final = os.path.join(HERE, 'days-until-home.mp4')
 subprocess.run([FF, '-y', '-loglevel', 'error', '-ss', str(lead), '-i', vid, '-ss', str(lead), '-i', f'{OUT}/voice.wav',
-                '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30',
+                '-map', '0:v', '-map', '1:a', '-vf', 'tpad=stop_mode=clone:stop_duration=1.2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-r', '30',
                 '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', final], check=True)
 out = subprocess.run([FF, '-i', final], capture_output=True, text=True).stderr
 print([l.strip() for l in out.splitlines() if 'Duration' in l])
