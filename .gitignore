@@ -1,0 +1,13 @@
+data/
+.venv/
+notebook/nbout/
+notebook/*.executed.ipynb
+notebook/kernel-metadata.json
+video/build/
+video/frames/
+work/*.npy
+work/*.csv
+work/*.json
+__pycache__/
+.DS_Store
+video/*.mp4

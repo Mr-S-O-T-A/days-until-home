@@ -1,0 +1,22 @@
+import os
+from playwright.sync_api import sync_playwright
+U='http://localhost:8765/'; M=os.path.expanduser('~/kaggle/petfinder/media/'); UP=os.path.expanduser('~/kaggle/petfinder/video/uploads/')
+with sync_playwright() as p:
+    b=p.chromium.launch(channel='chrome',headless=True)
+    pg=b.new_page(viewport={'width':1280,'height':640},device_scale_factor=2)
+    pg.goto(U); pg.evaluate('localStorage.clear()'); pg.evaluate("localStorage.setItem('dug.pledges', JSON.stringify({}))")
+    pg.goto(U+'#/'); pg.wait_for_selector('.feature img'); pg.wait_for_timeout(800)
+    fid=pg.evaluate("document.querySelector('[data-sponsor]').dataset.sponsor")
+    pg.evaluate(f"""fetch('model/pets.json').then(r=>r.json()).then(ps=>{{const pl={{}}; for(const p of ps){{const n=Math.max(1,Math.round(p.exp_days)); pl[p.id]= p.id==='{fid}' ? 38 : Math.max(0,n-80);}} localStorage.setItem('dug.pledges',JSON.stringify(pl));}})"""); pg.wait_for_timeout(500); pg.reload(); pg.wait_for_selector('.feature img'); pg.wait_for_timeout(800)
+    pg.evaluate("document.querySelector('.demo-note').style.display='none'")
+    pg.screenshot(path=M+'cover.png'); pg.evaluate("document.querySelector('.demo-note').style.display=''")
+    pg.set_viewport_size({'width':1280,'height':800})
+    pg.screenshot(path=M+'1-home.png')
+    pg.goto(U+f'#/pet/{fid}'); pg.wait_for_selector('.panel'); pg.evaluate("window.scrollTo(0, document.querySelector('.panel').offsetTop - 330)"); pg.wait_for_timeout(500); pg.screenshot(path=M+'2-why-days.png')
+    pg.evaluate('scrollTo(0,0)'); pg.click('[data-sponsor]'); pg.click('#ck input[name=days][value="7"]'); pg.click('#ck-pay'); pg.wait_for_selector('#ty'); pg.wait_for_timeout(1500); pg.screenshot(path=M+'3-sponsored.png')
+    pg.click('[data-close]'); pg.goto(U+'#/add'); pg.wait_for_selector('#pet')
+    pg.set_input_files('#files',[UP+f'kopi-{k}.jpg' for k in (1,2,3)]); pg.wait_for_selector('.thumb',timeout=60000)
+    pg.fill('#Name','Kopi'); pg.fill('#Age','30'); pg.check('input[name=Sterilized][value="1"]'); pg.fill('#Description','Kopi is a calm, gentle boy who was found near a hawker centre in Petaling Jaya. He walks well on a lead and loves a quiet corner.')
+    pg.evaluate("document.querySelector('#Description').dispatchEvent(new Event('input',{bubbles:true}))"); pg.evaluate('scrollTo(0,140)'); pg.wait_for_timeout(600); pg.screenshot(path=M+'4-shelter-tool.png')
+    b.close()
+print(sorted(os.listdir(M)))
